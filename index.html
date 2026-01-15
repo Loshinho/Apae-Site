@@ -5,27 +5,98 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>APAE - Amor e Inclusão</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
+      :root {
+        --bg-color: #e0e5ec;
+        --text-main: #4a5568;
+        --glass-bg: rgba(255, 255, 255, 0.25);
+        --glass-border: rgba(255, 255, 255, 0.5);
+        --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+      }
+
       body {
-        font-family: 'Nunito', sans-serif;
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        overflow-x: hidden;
       }
+
       h1, h2, h3, h4, h5, h6 {
-        font-family: 'Fredoka', sans-serif;
+        font-family: 'Outfit', sans-serif;
       }
-      /* Custom Scrollbar */
+
+      /* Glassmorphism Class */
+      .glass {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      }
+
+      /* Neumorphism Classes */
+      .neu-flat {
+        background: #e0e5ec;
+        box-shadow: 9px 9px 16px rgb(163,177,198,0.6), -9px -9px 16px rgba(255,255,255, 0.5);
+        border-radius: 20px;
+      }
+      
+      .neu-pressed {
+        background: #e0e5ec;
+        box-shadow: inset 6px 6px 10px 0 rgba(163,177,198, 0.7), inset -6px -6px 10px 0 rgba(255,255,255, 0.8);
+        border-radius: 20px;
+      }
+
+      .neu-btn {
+        border-radius: 50px;
+        background: linear-gradient(145deg, #f0f0f0, #cacaca);
+        box-shadow:  5px 5px 10px #bebebe, -5px -5px 10px #ffffff;
+        border: none;
+        transition: all 0.3s ease;
+      }
+
+      .neu-btn:active {
+        box-shadow: inset 5px 5px 10px #bebebe, inset -5px -5px 10px #ffffff;
+      }
+
+      /* Scrollbar */
       ::-webkit-scrollbar {
         width: 10px;
       }
       ::-webkit-scrollbar-track {
-        background: #f1f1f1;
+        background: #f1f1f1; 
       }
       ::-webkit-scrollbar-thumb {
-        background: #FBBF24; /* Amber 400 */
+        background: #888; 
         border-radius: 5px;
       }
       ::-webkit-scrollbar-thumb:hover {
-        background: #F59E0B; /* Amber 500 */
+        background: #555; 
+      }
+      
+      /* Mesh Gradient Background Animation */
+      .mesh-bg {
+        background-color: #e0e5ec;
+        background-image: 
+          radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+          radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+          radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -1;
+        opacity: 0.05;
       }
     </style>
   <script type="importmap">
@@ -41,7 +112,8 @@
 }
 </script>
 </head>
-  <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+  <body class="antialiased selection:bg-blue-200 selection:text-blue-900">
+    <div class="mesh-bg"></div>
     <div id="root"></div>
   </body>
 </html>

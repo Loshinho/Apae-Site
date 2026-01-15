@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PageView } from '../types';
@@ -8,26 +8,16 @@ interface HeaderProps {
   setPage: (page: PageView) => void;
 }
 
-// Custom Sunflower Icon Component
-const SunflowerIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    {/* Petals */}
-    <path d="M50 20C53 10 63 10 66 20C70 15 78 20 75 25C82 23 88 30 83 35C90 36 92 45 86 48C92 52 90 61 83 63C87 68 81 76 75 74C77 81 69 87 64 83C63 90 54 92 50 85C46 92 37 90 36 83C31 87 23 81 25 74C19 76 13 68 17 63C10 61 8 52 14 48C8 45 10 36 17 35C12 30 18 23 25 25C22 20 30 15 34 20C37 10 47 10 50 20Z" fill="#FBBF24" stroke="#D97706" strokeWidth="2" strokeLinejoin="round"/>
-    {/* Center */}
-    <circle cx="50" cy="52" r="16" fill="#78350F" stroke="#451a03" strokeWidth="2"/>
-    {/* Dots in center */}
-    <circle cx="45" cy="48" r="2" fill="#92400e"/>
-    <circle cx="55" cy="48" r="2" fill="#92400e"/>
-    <circle cx="45" cy="56" r="2" fill="#92400e"/>
-    <circle cx="55" cy="56" r="2" fill="#92400e"/>
-    <circle cx="50" cy="52" r="2" fill="#92400e"/>
-  </svg>
-);
-
 export const Header: React.FC<HeaderProps> = ({ currentPage, setPage }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  // Nav items configuration
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const navItems: { id: PageView; label: string }[] = [
     { id: 'home', label: 'Início' },
     { id: 'calendar', label: 'Calendário' },
@@ -42,117 +32,118 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, setPage }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent, page: PageView) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleNav(page);
-    }
-  };
-
-  const donationLink = "https://docs.google.com/forms/d/e/1FAIpQLSftSszzz78bljMzFoVDeQerexr0mDlxP5XuZxT-zyLDnssndQ/viewform";
-  
-  // Header is always white now
-  const textColor = 'text-gray-600 hover:text-blue-500';
-  const logoColor = 'text-gray-800';
-  const menuIconColor = 'text-gray-800';
-
   return (
-    <nav className="fixed w-full z-40 bg-white/95 backdrop-blur-md shadow-md py-2 transition-all duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Logo Area */}
-        <div 
-          className="flex items-center gap-3 cursor-pointer group rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-400 p-1" 
-          onClick={() => handleNav('home')}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => handleKeyDown(e, 'home')}
-          aria-label="Ir para a página inicial"
-        >
-          <div className="relative">
-            <SunflowerIcon className="w-10 h-10 group-hover:rotate-12 transition-transform duration-500 ease-in-out" />
-          </div>
-          <div className="flex flex-col">
-            <span className={`text-2xl font-fredoka font-bold ${logoColor} leading-none`}>
-              APAE
-            </span>
-            <span className="text-[10px] font-bold text-yellow-600 tracking-wider uppercase">Santa Maria de Itabira</span>
-          </div>
-        </div>
-
-        {/* Desktop Nav */}
-        <div className="hidden md:flex items-center space-x-4">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => handleNav(item.id)}
-              className={`font-nunito font-bold text-lg transition-colors relative group px-4 py-2 rounded-full focus:outline-none focus:ring-2 focus:ring-yellow-400 ${
-                currentPage === item.id ? 'text-yellow-600' : textColor
-              }`}
+    <>
+      <motion.nav 
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        className={`fixed w-full z-50 transition-all duration-500 ${scrolled ? 'py-2' : 'py-4 md:py-6'}`}
+      >
+        <div className={`max-w-7xl mx-auto px-6 transition-all duration-300`}>
+          <div className={`glass rounded-full px-6 py-3 flex items-center justify-between ${scrolled ? 'bg-white/60' : 'bg-white/30'}`}>
+            
+            {/* Logo */}
+            <div 
+              className="flex items-center gap-3 cursor-pointer group" 
+              onClick={() => handleNav('home')}
             >
-              {item.label}
-              {currentPage === item.id && (
-                <motion.div 
-                  layoutId="underline"
-                  className="absolute bottom-1 left-4 right-4 h-1 bg-yellow-400 rounded-full"
-                />
-              )}
-            </button>
-          ))}
-          <a 
-            href={donationLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-yellow-400 text-yellow-900 font-bold py-2 px-6 rounded-full shadow-lg hover:bg-yellow-300 hover:scale-105 transition-all transform font-fredoka focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 inline-block"
-          >
-            Doar Agora
-          </a>
-        </div>
+              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-400 to-purple-500 flex items-center justify-center text-white font-black text-xl shadow-lg group-hover:scale-110 transition-transform">
+                A
+              </div>
+              <div className="flex flex-col">
+                <h1 className="text-xl font-bold text-gray-800 tracking-tight group-hover:text-blue-600 transition-colors">APAE</h1>
+                <span className="text-[10px] text-gray-500 font-medium tracking-widest uppercase">Sta. Maria de Itabira</span>
+              </div>
+            </div>
 
-        {/* Mobile Menu Button */}
-        <div className="md:hidden">
-          <button 
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-400 ${menuIconColor}`}
-            aria-label="Abrir menu"
-          >
-            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
+            {/* Desktop Nav */}
+            <div className="hidden md:flex items-center gap-2">
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => handleNav(item.id)}
+                  className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 relative overflow-hidden ${
+                    currentPage === item.id 
+                      ? 'text-white bg-gray-800 shadow-md' 
+                      : 'text-gray-600 hover:bg-white/50 hover:text-blue-600'
+                  }`}
+                >
+                  {item.label}
+                  {currentPage === item.id && (
+                    <motion.div 
+                      layoutId="activePill"
+                      className="absolute inset-0 bg-blue-500/10 rounded-full z-[-1]" 
+                    />
+                  )}
+                </button>
+              ))}
+              <a 
+                href="https://docs.google.com/forms/d/e/1FAIpQLSftSszzz78bljMzFoVDeQerexr0mDlxP5XuZxT-zyLDnssndQ/viewform"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-4 px-6 py-2 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold text-sm shadow-lg hover:shadow-xl hover:scale-105 transition-all"
+              >
+                DOAR
+              </a>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button 
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 shadow-inner active:scale-95 transition-transform"
+            >
+              <Menu size={20} />
+            </button>
+          </div>
         </div>
-      </div>
+      </motion.nav>
 
       {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white shadow-lg overflow-hidden border-t"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-white/80 backdrop-blur-xl flex flex-col items-center justify-center"
           >
-            <div className="flex flex-col p-4 space-y-4">
-              {navItems.map((item) => (
-                <button
+            <button 
+              onClick={() => setMobileMenuOpen(false)}
+              className="absolute top-8 right-8 w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-gray-500 hover:text-red-500 transition-colors"
+            >
+              <X size={24} />
+            </button>
+
+            <div className="flex flex-col gap-6 text-center">
+              {navItems.map((item, index) => (
+                <motion.button
                   key={item.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
                   onClick={() => handleNav(item.id)}
-                  className={`text-left font-fredoka font-bold text-xl py-2 px-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-400 ${
-                    currentPage === item.id ? 'text-blue-500' : 'text-gray-600'
+                  className={`text-3xl font-bold tracking-tight ${
+                    currentPage === item.id ? 'text-blue-600' : 'text-gray-400'
                   }`}
                 >
                   {item.label}
-                </button>
+                </motion.button>
               ))}
-              <a 
-                href={donationLink}
+              
+              <motion.a 
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.5 }}
+                href="https://docs.google.com/forms/d/e/1FAIpQLSftSszzz78bljMzFoVDeQerexr0mDlxP5XuZxT-zyLDnssndQ/viewform"
                 target="_blank"
-                rel="noopener noreferrer"
-                className="w-full bg-yellow-400 text-yellow-900 font-bold py-3 rounded-xl shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 text-center block"
+                className="mt-8 px-10 py-4 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold text-xl shadow-2xl"
               >
-                Doar Agora
-              </a>
+                Faça sua Doação
+              </motion.a>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </>
   );
 };

@@ -1,4 +1,5 @@
-export type PageView = 'home' | 'gallery' | 'games' | 'about' | 'calendar';
+
+export type PageView = 'home' | 'gallery' | 'games' | 'about' | 'calendar' | 'admin';
 
 export interface NewsItem {
   id: number;
@@ -51,4 +52,15 @@ export interface InstaPost {
   image: string;
   caption: string;
   likes: number;
+}
+
+export interface AppContextType {
+  news: NewsItem[];
+  addNews: (item: Omit<NewsItem, 'id'>) => void;
+  deleteNews: (id: number) => void;
+  calendar: CalendarEvent[];
+  updateCalendar: (data: CalendarEvent[]) => void;
+  isAdmin: boolean;
+  login: () => void;
+  logout: () => void;
 }
